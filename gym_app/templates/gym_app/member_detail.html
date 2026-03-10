@@ -1,0 +1,75 @@
+{% extends 'gym_app/base.html' %}
+{% block title %}{{ member.name }}{% endblock %}
+{% block page_name %}Member Detail{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-4">
+    <div class="page-title">{{ member.name }}</div>
+    <div>
+        <a href="{% url 'member_edit' member.pk %}" class="btn btn-primary me-2"><i class="bi bi-pencil me-1"></i>Edit</a>
+        <a href="{% url 'member_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3 text-muted">Personal Information</h6>
+            <table class="table table-borderless table-sm">
+                <tr><td class="text-muted fw-semibold" style="width:40%">Email</td><td>{{ member.email }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Phone</td><td>{{ member.phone }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Gender</td><td>{{ member.get_gender_display }}</td></tr>
+                <tr><td class="text-muted fw-semibold">DOB</td><td>{{ member.date_of_birth }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Address</td><td>{{ member.address }}</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h6 class="fw-bold mb-3 text-muted">Membership Info</h6>
+            <table class="table table-borderless table-sm">
+                <tr><td class="text-muted fw-semibold" style="width:45%">Plan</td><td>{{ member.plan.name|default:"-" }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Trainer</td><td>{{ member.trainer.name|default:"None" }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Joined</td><td>{{ member.join_date }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Expires</td>
+                    <td class="{% if member.is_expired %}text-danger fw-bold{% endif %}">{{ member.expiry_date }}</td></tr>
+                <tr><td class="text-muted fw-semibold">Status</td>
+                    <td><span class="badge badge-{{ member.status }} px-2 rounded-pill">{{ member.status|capfirst }}</span></td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-4 text-center">
+            <h6 class="fw-bold mb-3 text-muted">Quick Actions</h6>
+            <a href="{% url 'payment_add' %}" class="btn btn-success w-100 mb-2"><i class="bi bi-plus me-1"></i>Add Payment</a>
+            <a href="{% url 'member_edit' member.pk %}" class="btn btn-outline-primary w-100 mb-2">Edit Member</a>
+            <a href="{% url 'member_delete' member.pk %}" class="btn btn-outline-danger w-100">Delete</a>
+        </div>
+    </div>
+</div>
+
+<!-- Payment History -->
+<div class="card mt-3 p-4">
+    <h6 class="fw-bold mb-3">Payment History</h6>
+    <div class="table-responsive">
+        <table class="table table-hover table-sm">
+            <thead>
+                <tr><th>Date</th><th>Plan</th><th>Amount</th><th>Method</th><th>Status</th><th>Transaction ID</th></tr>
+            </thead>
+            <tbody>
+                {% for p in payments %}
+                <tr>
+                    <td>{{ p.payment_date }}</td>
+                    <td>{{ p.plan.name|default:"-" }}</td>
+                    <td class="fw-semibold text-success">₹{{ p.amount }}</td>
+                    <td>{{ p.get_method_display }}</td>
+                    <td><span class="badge bg-{% if p.status == 'paid' %}success{% elif p.status == 'pending' %}warning{% else %}danger{% endif %}">{{ p.status }}</span></td>
+                    <td>{{ p.transaction_id|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center">No payments recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

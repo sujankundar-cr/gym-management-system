@@ -1,0 +1,28 @@
+{% extends 'gym_app/base.html' %}
+{% block title %}Plans{% endblock %}
+{% block page_name %}Plans{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-title">Membership Plans</div>
+    <a href="{% url 'plan_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Plan</a>
+</div>
+<div class="row g-3">
+    {% for p in plans %}
+    <div class="col-md-3">
+        <div class="card p-4 text-center h-100">
+            <h5 class="fw-bold">{{ p.name }}</h5>
+            <div class="display-6 fw-bold text-primary my-2">₹{{ p.price }}</div>
+            <div class="text-muted mb-2">{{ p.get_duration_display }}</div>
+            <div class="badge bg-light text-dark mb-3">{{ p.member_count }} members</div>
+            <p class="text-muted small">{{ p.description|default:"No description." }}</p>
+            <div class="mt-auto pt-3 d-flex gap-2 justify-content-center">
+                <a href="{% url 'plan_edit' p.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                <a href="{% url 'plan_delete' p.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><p class="text-muted text-center py-5">No plans found. Add your first plan!</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

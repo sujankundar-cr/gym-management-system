@@ -1,0 +1,102 @@
+{% extends 'gym_app/base.html' %}
+{% block title %}Dashboard - GymPro{% endblock %}
+{% block page_name %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title mb-4">Welcome back, {{ request.user.username }} 👋</div>
+
+<!-- Stat Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="card stat-card blue p-3">
+            <div class="stat-number">{{ total_members }}</div>
+            <div class="stat-label"><i class="bi bi-people-fill me-1"></i>Total Members</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card green p-3">
+            <div class="stat-number">{{ active_members }}</div>
+            <div class="stat-label"><i class="bi bi-check-circle me-1"></i>Active Members</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card purple p-3">
+            <div class="stat-number">{{ total_trainers }}</div>
+            <div class="stat-label"><i class="bi bi-person-badge me-1"></i>Trainers</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card orange p-3">
+            <div class="stat-number">{{ total_equipment }}</div>
+            <div class="stat-label"><i class="bi bi-bicycle me-1"></i>Equipment</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card red p-3">
+            <div class="stat-number">{{ new_enquiries }}</div>
+            <div class="stat-label"><i class="bi bi-chat-dots me-1"></i>New Enquiries</div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stat-card teal p-3">
+            <div class="stat-number">₹{{ monthly_revenue }}</div>
+            <div class="stat-label"><i class="bi bi-cash-stack me-1"></i>This Month</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <!-- Expiring Soon -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Expiring in 7 Days</h6>
+            {% if expiring_soon %}
+            <ul class="list-group list-group-flush">
+                {% for m in expiring_soon %}
+                <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                    <span>{{ m.name }}</span>
+                    <small class="text-danger">{{ m.expiry_date }}</small>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted small">No members expiring soon.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Payments -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-credit-card me-1"></i>Recent Payments</h6>
+            <ul class="list-group list-group-flush">
+                {% for p in recent_payments %}
+                <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                    <span>{{ p.member.name }}</span>
+                    <small class="text-success fw-semibold">₹{{ p.amount }}</small>
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0 text-muted small">No payments yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Recent Enquiries -->
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6 class="fw-bold mb-3"><i class="bi bi-chat-dots me-1"></i>Recent Enquiries</h6>
+            <ul class="list-group list-group-flush">
+                {% for e in recent_enquiries %}
+                <li class="list-group-item px-0 py-2 d-flex justify-content-between">
+                    <span>{{ e.name }}</span>
+                    <small class="badge bg-{% if e.status == 'new' %}danger{% elif e.status == 'converted' %}success{% else %}secondary{% endif %}">{{ e.status }}</small>
+                </li>
+                {% empty %}
+                <li class="list-group-item px-0 text-muted small">No enquiries yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'gym_app/base.html' %}
+{% block title %}Enquiries{% endblock %}
+{% block page_name %}Enquiries{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="page-title">Enquiries</div>
+    <a href="{% url 'enquiry_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Enquiry</a>
+</div>
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Message</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for e in enquiries %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="fw-semibold">{{ e.name }}</td>
+                    <td>{{ e.email }}</td>
+                    <td>{{ e.phone }}</td>
+                    <td class="text-muted small">{{ e.message|truncatechars:50 }}</td>
+                    <td>
+                        <span class="badge bg-{% if e.status == 'new' %}danger{% elif e.status == 'contacted' %}warning{% elif e.status == 'converted' %}success{% else %}secondary{% endif %}">
+                            {{ e.status|capfirst }}
+                        </span>
+                    </td>
+                    <td>{{ e.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{% url 'enquiry_update' e.pk %}" class="btn btn-sm btn-outline-primary me-1"><i class="bi bi-pencil"></i></a>
+                        <a href="{% url 'enquiry_delete' e.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No enquiries found.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
